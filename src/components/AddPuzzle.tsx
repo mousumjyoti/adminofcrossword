@@ -281,7 +281,7 @@ export default function AddPuzzle() {
         
         {/* Left Side: Form Controls and Clues List */}
         <div className="flex flex-col space-y-8 flex-1 min-w-0">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 bg-slate-50 p-6 rounded-lg border border-slate-200 shadow-sm">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2 gap-6 bg-slate-50 p-6 rounded-lg border border-slate-200 shadow-sm">
                <div>
                   <label className="block text-sm font-medium text-slate-700 mb-1">Puzzle ID</label>
                   <input required value={puzzleId} onChange={e => setPuzzleId(e.target.value)}
@@ -325,7 +325,7 @@ export default function AddPuzzle() {
                </div>
             </div>
 
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 bg-slate-50 p-6 rounded-lg border border-slate-200">
+            <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2 gap-6 bg-slate-50 p-6 rounded-lg border border-slate-200">
                <div>
                   <h3 className="text-xl font-bold border-b border-indigo-200 pb-2 mb-4 text-indigo-900">Across Clues  ( পথালি )</h3>
                   <div className="space-y-3 max-h-[400px] overflow-y-auto pr-2">
@@ -384,7 +384,7 @@ export default function AddPuzzle() {
         </div>
 
         {/* Right Side: Builder Grid */}
-        <div className="w-full xl:w-[450px] 2xl:w-[500px]">
+        <div className="w-full xl:w-[380px] 2xl:w-[500px]">
            <div className="xl:sticky xl:top-6 bg-white p-6 rounded-xl border-2 border-slate-200 shadow-md">
               <div className="mb-4 flex flex-col items-center">
                  <h3 className="text-lg font-bold text-slate-800">Visual Grid Builder</h3>
