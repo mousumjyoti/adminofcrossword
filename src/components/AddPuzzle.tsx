@@ -21,7 +21,8 @@ export default function AddPuzzle() {
   const [puzzleId, setPuzzleId] = useState('');
   const [theme, setTheme] = useState('');
   const [category, setCategory] = useState('');
-  const [gridSize, setGridSize] = useState<number>(10);
+  const [gridRows, setGridRows] = useState<number>(10);
+  const [gridCols, setGridCols] = useState<number>(10);
   
   // Derive effective category based on theme
   const isThemeBased = theme.trim().length > 0;
@@ -58,7 +59,8 @@ export default function AddPuzzle() {
           setTheme(puzzle.theme || '');
           setCategory(puzzle.category);
         }
-        setGridSize(puzzle.grid_size);
+        setGridRows(puzzle.grid_size);
+        setGridCols(puzzle.grid_size);
 
         const { data: clues, error: cluesError } = await supabase
           .from('clues')
@@ -102,20 +104,20 @@ export default function AddPuzzle() {
     fetchPuzzleData();
   }, [editId]);
 
-  // Resize grid when gridSize changes
+  // Resize grid when gridRows or gridCols changes
   useEffect(() => {
     setGrid(old => {
-      if (old.length === gridSize && old[0]?.length === gridSize) return old;
+      if (old.length === gridRows && old[0]?.length === gridCols) return old;
 
-      const newGrid = Array(gridSize).fill(null).map(() => Array(gridSize).fill(""));
-      for(let r = 0; r < Math.min(old.length, gridSize); r++){
-        for(let c = 0; c < Math.min(old[r].length, gridSize); c++) {
+      const newGrid = Array(gridRows).fill(null).map(() => Array(gridCols).fill(""));
+      for(let r = 0; r < Math.min(old.length, gridRows); r++){
+        for(let c = 0; c < Math.min((old[r] || []).length, gridCols); c++) {
           newGrid[r][c] = old[r][c];
         }
       }
       return newGrid;
     });
-  }, [gridSize]);
+  }, [gridRows, gridCols]);
 
   const handleCellChange = (r: number, c: number, value: string) => {
     if (grid[r][c] === '#') return; // Cannot edit blocked cell directly
@@ -124,6 +126,9 @@ export default function AddPuzzle() {
     newGrid[r][c] = value; // Allow full compound typing length
     setGrid(newGrid);
   };
+
+  // Dropdown options 1-20
+  const sizeOptions = Array.from({ length: 20 }, (_, i) => i + 1);
 
   const toggleBlock = (r: number, c: number) => {
     const newGrid = [...grid];
@@ -138,7 +143,7 @@ export default function AddPuzzle() {
 
     // Use current grid dimensions to avoid out-of-bounds crashes during state updates
     const currentRows = grid.length;
-    const currentCols = grid.length > 0 ? grid[0].length : 0;
+    const currentCols = grid.length > 0 ? (grid[0]?.length ?? 0) : 0;
 
     for (let r = 0; r < currentRows; r++) {
       for (let c = 0; c < currentCols; c++) {
@@ -195,7 +200,7 @@ export default function AddPuzzle() {
         // Update existing Puzzle
         const { error: puzzleError } = await supabase
           .from('puzzles')
-          .update({ puzzle_id: puzzleId, theme, category: effectiveCategory, grid_size: gridSize })
+          .update({ puzzle_id: puzzleId, theme, category: effectiveCategory, grid_size: gridRows })
           .eq('id', editId);
           
         if (puzzleError) throw puzzleError;
@@ -224,7 +229,7 @@ export default function AddPuzzle() {
         // 1. Insert Puzzle
         const { data: puzzleData, error: puzzleError } = await supabase
           .from('puzzles')
-          .insert([{ puzzle_id: puzzleId, theme, category: effectiveCategory, grid_size: gridSize }])
+          .insert([{ puzzle_id: puzzleId, theme, category: effectiveCategory, grid_size: gridRows }])
           .select()
           .single();
         
@@ -303,9 +308,20 @@ export default function AddPuzzle() {
                     placeholder="e.g. Bihu Special" />
                </div>
                <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">Grid Size</label>
-                  <input required type="number" min="5" max="25" value={gridSize} onChange={e => setGridSize(parseInt(e.target.value) || 10)}
-                    className="w-full px-4 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+                  <label className="block text-sm font-medium text-slate-700 mb-1">Grid Size (Rows & Columns)</label>
+                  <select
+                    value={gridRows}
+                    onChange={e => {
+                      const val = parseInt(e.target.value);
+                      setGridRows(val);
+                      setGridCols(val);
+                    }}
+                    className="w-full px-4 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-indigo-500 focus:outline-none bg-white"
+                  >
+                    {sizeOptions.map(n => (
+                      <option key={n} value={n}>{n} x {n}</option>
+                    ))}
+                  </select>
                </div>
             </div>
 
@@ -378,8 +394,11 @@ export default function AddPuzzle() {
               </div>
               
               <div 
-                className="grid bg-slate-800 border-4 border-slate-800 w-full aspect-square"
-                style={{ gridTemplateColumns: `repeat(${gridSize}, minmax(0, 1fr))` }}
+                className="grid bg-slate-800 border-4 border-slate-800 w-full"
+                style={{ 
+                  gridTemplateColumns: `repeat(${gridCols}, minmax(0, 1fr))`,
+                  aspectRatio: `${gridCols} / ${gridRows}`
+                }}
               >
                  {grid.map((row, r) => row.map((cellValue, c) => {
                     const isBlocked = cellValue === '#';
@@ -409,9 +428,9 @@ export default function AddPuzzle() {
                            onKeyDown={(e) => {
                               // Basic arrow navigation
                               let newR = r; let newC = c;
-                              if (e.key === 'ArrowRight') newC = Math.min(gridSize - 1, c + 1);
+                              if (e.key === 'ArrowRight') newC = Math.min(gridCols - 1, c + 1);
                               else if (e.key === 'ArrowLeft') newC = Math.max(0, c - 1);
-                              else if (e.key === 'ArrowDown') newR = Math.min(gridSize - 1, r + 1);
+                              else if (e.key === 'ArrowDown') newR = Math.min(gridRows - 1, r + 1);
                               else if (e.key === 'ArrowUp') newR = Math.max(0, r - 1);
                               else if (e.key === 'Backspace' && !e.currentTarget.value) {
                                 // optional: delete and move back
