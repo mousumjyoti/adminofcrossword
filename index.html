@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Assamese Crossword Admin Panel</title>
+    <!-- Add Tailwind via CDN for fast styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              brand: {
+                50: '#f0fdf4',
+                100: '#dcfce7',
+                500: '#22c55e',
+                900: '#14532d',
+              }
+            }
+          }
+        }
+      }
+    </script>
+  </head>
+  <body class="bg-gray-50 text-gray-900 antialiased h-screen w-screen overflow-x-hidden pt-4 pb-12">
+    <div id="root" class="max-w-6xl mx-auto px-4"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
