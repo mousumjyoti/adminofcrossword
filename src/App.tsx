@@ -1,6 +1,7 @@
 import { BrowserRouter as Router, Routes, Route, Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, PlusCircle, Menu, X } from 'lucide-react';
+import { LayoutDashboard, PlusCircle, Menu, X, LogOut } from 'lucide-react';
 import { useState, useEffect } from 'react';
+import { supabase } from './lib/supabase';
 import PuzzleList from './components/PuzzleList';
 import AddPuzzle from './components/AddPuzzle';
 import Login from './components/Login';
@@ -43,7 +44,7 @@ function AppContent() {
             <X size={24} />
           </button>
         </div>
-        <nav className="w-full">
+        <nav className="w-full flex-1">
           <Link to="/" className={`flex items-center px-8 py-4 w-full gap-3 transition-all duration-300 ${location.pathname === '/' ? 'bg-slate-800 text-white border-l-4 border-green-400' : 'text-slate-300 hover:text-white hover:bg-slate-800 hover:pl-10 border-l-4 border-transparent'}`}>
             <LayoutDashboard size={20} />
             <span>All Puzzles</span>
@@ -53,6 +54,16 @@ function AppContent() {
             <span>Add Puzzle</span>
           </Link>
         </nav>
+
+        <div className="w-full">
+          <button 
+            onClick={() => supabase.auth.signOut()}
+            className="flex items-center px-8 py-4 w-full gap-3 text-slate-300 hover:text-rose-400 hover:bg-slate-800 hover:pl-10 transition-all duration-300 border-l-4 border-transparent hover:border-rose-400 cursor-pointer"
+          >
+            <LogOut size={20} />
+            <span>Log Out</span>
+          </button>
+        </div>
       </aside>
 
       {/* Main Content */}
